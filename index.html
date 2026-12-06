@@ -58,6 +58,7 @@
     color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: calc(.8 * var(--vh)); }
   .editbtn.on { display: block; }
   #clockEdit { top: calc(1 * var(--vh)); right: calc(1 * var(--vw)); }
+  #fsToggle { top: calc(1 * var(--vh)); left: calc(1 * var(--vw)); }
   #auxEdit { bottom: calc(.6 * var(--vh)); right: calc(.6 * var(--vw)); background: rgba(0,0,0,.35); }
   .aux { position: relative; }
   .period { font-size: min(calc(var(--bh) * .085), calc(3.8 * var(--vw))); font-weight: 900; letter-spacing: .12em; color: #fff; }
@@ -161,6 +162,7 @@
     <div class="clock num" id="clock"></div>
     <div class="aux" id="aux"><span class="auxlabel"></span><span class="auxtime num"></span><button class="editbtn" id="auxEdit">✎ EDIT</button></div>
     <button class="editbtn" id="clockEdit">✎ EDIT TIME</button>
+    <button class="editbtn" id="fsToggle">⛶ FULL SCREEN</button>
     <div class="poss" id="poss"><span class="arrow" id="arrowHome">◀</span>POSS<span class="arrow" id="arrowAway">▶</span></div>
   </section>
   <section class="team" id="away">
@@ -221,6 +223,7 @@
         <li><b>Team name:</b> tap to change the name or color.</li>
         <li><b>Timeouts:</b> call them with the TO buttons in the strip. Tap the dots on the board to fix how many are left. ● = full, ○ = short.</li>
         <li><b>Possession arrow:</b> tap to flip it.</li>
+        <li><b>Full screen:</b> tap ⛶ FULL SCREEN at the top left of the board (tap again to exit). The Home Screen app is always full screen, so it doesn't show this button.</li>
         <li><b>Clock:</b> START/STOP (or Space) runs it. Tap the clock to start/stop it. When it's stopped, tap the small ✎ EDIT TIME button to set the time left (or press and hold the clock). Clock edits can be undone.</li>
         <li><b>Period:</b> press and hold the period name to change it.</li>
         <li><b>Timeout / break timer:</b> ends by itself with the horn. Tap it to stop/resume it. When it's stopped, tap ✎ EDIT next to it to set the time left or end it. Starting the game clock also ends it.</li>
@@ -740,12 +743,21 @@ function buildSettings() {
   $('#testEnd').addEventListener('click', () => { Sound.init(); Sound.endHorn(); });
   $('#testSub').addEventListener('click', () => { Sound.init(); Sound.subHorn(); });
   $('#helpBtn').addEventListener('click', () => $('#helpDlg').showModal());
-  $('#fsBtn').addEventListener('click', () => {
-    const d = document.documentElement;
-    if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-    else if (d.requestFullscreen || d.webkitRequestFullscreen) (d.requestFullscreen || d.webkitRequestFullscreen).call(d);
-    else toast('Use Share → Add to Home Screen for full screen');
-  });
+  $('#fsBtn').addEventListener('click', toggleFullscreen);
+  // Full-screen button on the board: shown only where it can help (not in the Home Screen app,
+  // which is already full screen). It reads EXIT while in full screen.
+  const fsToggle = $('#fsToggle'), d0 = document.documentElement;
+  const canFS = !!(d0.requestFullscreen || d0.webkitRequestFullscreen);
+  const installed = navigator.standalone || matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
+  const syncFS = () => {
+    const on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    fsToggle.textContent = on ? '✕ EXIT FULL SCREEN' : '⛶ FULL SCREEN';
+    fsToggle.classList.toggle('on', canFS && !installed);
+  };
+  for (const ev of ['pointerdown', 'pointerup']) fsToggle.addEventListener(ev, e => e.stopPropagation());
+  fsToggle.addEventListener('click', e => { e.stopPropagation(); toggleFullscreen(); });
+  document.addEventListener('fullscreenchange', syncFS); document.addEventListener('webkitfullscreenchange', syncFS);
+  syncFS();
   $('#displayBtn').addEventListener('click', () => window.open(location.href.split(/[?#]/)[0] + '?display', 'scoreboard_display', 'popup,width=1280,height=720'));
   $('#newGameBtn').addEventListener('click', () => {
     if (!confirm('Start a new game? Scores, fouls, timeouts, period and clock reset. Team names and settings are kept.')) return;
@@ -905,6 +917,12 @@ function init() {
       const el = $('#offlineStatus'); if (el) el.textContent = '✓ Saved for offline use on this device.';
     }).catch(() => {});
   }
+}
+function toggleFullscreen() {
+  const d = document.documentElement;
+  if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  else if (d.requestFullscreen || d.webkitRequestFullscreen) { const r = (d.requestFullscreen || d.webkitRequestFullscreen).call(d); if (r && r.catch) r.catch(() => {}); }
+  else toast('Use Share → Add to Home Screen for full screen');
 }
 init();
 </script>
