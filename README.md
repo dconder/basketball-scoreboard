@@ -1,0 +1,31 @@
+# Basketball Scoreboard
+
+A full-screen basketball scoreboard for gyms that don't have one. Run it on an iPad or laptop, mirror it to a TV, and plug in a Bluetooth PA for the horn.
+
+**Open it:** https://dconder.github.io/basketball-scoreboard/
+
+On an iPad, open the link in Safari, then tap **Share → Add to Home Screen**. It opens full screen and works offline.
+
+## What it does
+
+- Score, game clock (tenths under a minute), period, team fouls with bonus / double bonus, possession arrow
+- Timeouts: 3 full (60 s) and 2 short (30 s) per team by default, with a countdown timer on the board
+- Break and halftime timers
+- Undo for everything
+- An arena-style horn: automatic at 0:00, a short blast when a timeout or break ends, and a HORN button that sounds exactly as long as you hold it
+- Everything is adjustable in ⚙ Settings: team names and colors, period length, fouls, timeouts, horn volume and Bluetooth delay
+
+## Using it
+
+- **Score / fouls:** tap the top half to add, the bottom half to subtract. Press and hold to type a number.
+- **Team name:** tap it to change the name and color.
+- **Clock:** tap to start/stop. When stopped, tap **✎ EDIT TIME** to set it.
+- **Timeout / break timer:** tap to stop/resume. When stopped, tap **✎ EDIT** to change or end it.
+- **Possession:** tap the arrow.
+
+The game is saved on the device, so a reload or a locked screen doesn't lose the score.
+
+## Files
+
+- `index.html` is the whole app, with the horn sounds built in.
+- `tools/make-horn.py` generates the horn (an original sound, no recordings). `tools/embed-sounds.py` puts the WAVs from `sounds/` into `index.html`.

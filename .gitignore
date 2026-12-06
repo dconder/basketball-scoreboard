@@ -1,0 +1,4 @@
+.DS_Store
+.claude/
+# Mixkit's license doesn't allow sharing their raw sound files, so they stay local.
+sounds/mixkit/
