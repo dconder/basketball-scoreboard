@@ -19,7 +19,8 @@
     --mono: "SF Mono", "Menlo", "Consolas", "Roboto Mono", ui-monospace, monospace;
   }
   :root { --vw: 1vw; --vh: 1vh; }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; touch-action: manipulation; }
+  #board, #board * { touch-action: none; } /* the board never scrolls or zooms: fast double taps stay two taps */
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
@@ -268,6 +269,16 @@ function refit() {
   fitScreen(); for (const t of [100, 400, 1000]) setTimeout(fitScreen, t);
 }
 fitScreen();
+// Safari zooms on a quick double tap (people tap the score twice for a basket) and on pinch.
+// Block both; the board's own taps use pointer events, so they still count.
+let lastTouchEnd = 0;
+document.addEventListener('touchend', e => {
+  const now = Date.now();
+  if (now - lastTouchEnd < 350 && !e.target.closest('button, input, select, textarea, label')) e.preventDefault();
+  lastTouchEnd = now;
+}, { passive: false });
+document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
 window.addEventListener('resize', fitScreen);
 window.addEventListener('orientationchange', refit);
 if (window.visualViewport) visualViewport.addEventListener('resize', fitScreen);
