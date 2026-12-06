@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
-"""Build the scoreboard's arena-style horn from scratch (no recordings, nothing to license).
+"""Build the scoreboard's sounds from scratch (no recordings, nothing to license).
 
 Usage:  python3 tools/make-horn.py          then:  python3 tools/embed-sounds.py
-Writes sounds/end-of-period.wav (long blast) and sounds/substitution.wav (short blast).
+Writes sounds/end-of-period.wav (classic scoreboard buzzer) and sounds/substitution.wav
+(arena horn, also used by the hold-to-sound HORN button).
 
-The sound is a big electric arena horn: two low, buzzy tones a minor third apart, each
+The end-of-period buzzer is a classic scoreboard buzzer: a hollow, near-square buzz with
+some rasp and the chatter of a vibrating armature (alternate cycles slightly uneven).
+
+The substitution sound is a big electric arena horn: two low, buzzy tones a minor third apart, each
 doubled and slightly detuned for thickness, driven into soft distortion for the growl,
 switching on and off instantly, with no fade or echo tail. Tweak the numbers below to taste.
 """
@@ -21,7 +25,16 @@ TOP_HZ = 9000               # highest harmonic kept
 DRIVE = 2.2                 # soft distortion: higher = more growl
 ATTACK_S, RELEASE_S = 0.003, 0.003  # instant on/off (3 ms just avoids a click)
 ROOM_MIX = 0.0              # echo of a gym/arena (0 = none, so the horn stops dead)
-LENGTHS = {"end-of-period.wav": 2.0, "substitution.wav": 1.0}
+HORN_SECONDS = 1.0
+
+BUZZ_HZ = 140.0             # classic buzzer pitch
+BUZZ_DUTY = 0.4             # pulse width: 0.5 = square (hollow, classic); lower = thinner, raspier
+BUZZ_TOP_HZ = 6000          # highest harmonic kept: lower = smoother, higher = harsher
+BUZZ_RATTLE = 0.05          # random cycle-to-cycle loudness wobble (the "rattle"); 0.1 = very raspy
+BUZZ_CHATTER = 0.07         # every other cycle louder/softer: a mechanical armature's chatter
+BUZZ_HISS = 0.012           # contact noise; 0.04 = very raspy
+BUZZ_DRIVE = 1.45
+BUZZ_SECONDS = 2.0
 
 
 def wavetable(f, size=4096):
@@ -76,8 +89,37 @@ def horn(seconds):
     return [x / peak * 0.89 for x in mixed]  # about -1 dBFS
 
 
-for name, secs in LENGTHS.items():
-    samples = horn(secs)
+def buzzer(seconds):
+    random.seed(11)
+    size, n_max = 4096, int(BUZZ_TOP_HZ // BUZZ_HZ)
+    table = [0.0] * size
+    for k in range(1, n_max + 1):  # band-limited pulse wave
+        amp = math.sin(math.pi * k * BUZZ_DUTY) / k
+        for i in range(size):
+            table[i] += amp * math.cos(2 * math.pi * k * i / size)
+    mean = sum(table) / size
+    peak = max(abs(x - mean) for x in table)
+    table = [(x - mean) / peak for x in table]
+    n, step = int(seconds * RATE), BUZZ_HZ / RATE
+    rattle = [1 + BUZZ_RATTLE * (2 * random.random() - 1) for _ in range(int(seconds * BUZZ_HZ) + 2)]
+    a, r = int(ATTACK_S * RATE), int(RELEASE_S * RATE)
+    out = []
+    for i in range(n):
+        ph = i * step; cyc = int(ph); p = (ph - cyc) * size; j = int(p); fr = p - j
+        x = table[j] + (table[(j + 1) % size] - table[j]) * fr
+        x *= rattle[cyc] * (1 + (BUZZ_CHATTER if cyc % 2 else -BUZZ_CHATTER)) * (1 + 0.03 * math.sin(2 * math.pi * 7.5 * i / RATE))  # mechanical chatter and wobble
+        x += BUZZ_HISS * (2 * random.random() - 1)  # contact hiss
+        env = min(1.0, i / a) * min(1.0, (n - i) / r)
+        out.append(math.tanh(BUZZ_DRIVE * x) * env)
+    y, lp = 0.0, 0.58
+    for i in range(n):
+        y += lp * (out[i] - y); out[i] = y
+    peak = max(abs(x) for x in out)
+    return [x / peak * 0.89 for x in out]
+
+
+for name, make in (("end-of-period.wav", lambda: buzzer(BUZZ_SECONDS)), ("substitution.wav", lambda: horn(HORN_SECONDS))):
+    samples = make()
     with wave.open(str(ROOT / "sounds" / name), "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE)
         w.writeframes(struct.pack(f"<{len(samples)}h", *(int(s * 32767) for s in samples)))

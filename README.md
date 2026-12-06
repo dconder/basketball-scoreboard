@@ -12,7 +12,7 @@ On an iPad, open the link in Safari, then tap **Share → Add to Home Screen**. 
 - Timeouts: 3 full (60 s) and 2 short (30 s) per team by default, with a countdown timer on the board
 - Break and halftime timers
 - Undo for everything
-- An arena-style horn: automatic at 0:00, a short blast when a timeout or break ends, and a HORN button that sounds exactly as long as you hold it
+- A classic buzzer at 0:00, plus an arena-style horn: a short blast when a timeout or break ends, and a HORN button that sounds exactly as long as you hold it
 - Everything is adjustable in ⚙ Settings: team names and colors, period length, fouls, timeouts, horn volume and Bluetooth delay
 
 ## Using it
@@ -28,4 +28,4 @@ The game is saved on the device, so a reload or a locked screen doesn't lose the
 ## Files
 
 - `index.html` is the whole app, with the horn sounds built in.
-- `tools/make-horn.py` generates the horn (an original sound, no recordings). `tools/embed-sounds.py` puts the WAVs from `sounds/` into `index.html`.
+- `tools/make-horn.py` generates the buzzer and horn (original sounds, no recordings). `tools/embed-sounds.py` puts the WAVs from `sounds/` into `index.html`.
