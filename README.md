@@ -6,7 +6,7 @@ A full-screen basketball scoreboard for gyms that don't have one. Run it on an i
 
 On an iPad, open the link in Safari, then tap **Share → Add to Home Screen**. Open the new **Scoreboard** icon once while you have internet: it saves itself on the iPad and from then on opens full screen and works with no internet at all. (⚙ Settings shows "✓ Saved for offline use" once it's ready.)
 
-Updates download quietly whenever the app is opened with internet, and take effect the next time it's opened.
+Whenever the app is opened with internet it loads the latest version; with no internet it opens the saved copy.
 
 ## What it does
 

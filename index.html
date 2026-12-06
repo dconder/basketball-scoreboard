@@ -915,6 +915,12 @@ function init() {
 
   // Offline: save a copy of the app on the device (needs https or localhost).
   if ('serviceWorker' in navigator && window.isSecureContext) {
+    // When a new version of the offline helper takes over, reload once to show it — unless a game clock is running.
+    let hadController = !!navigator.serviceWorker.controller, reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (hadController && !reloaded && !S.clock.running && !S.aux && !document.querySelector('dialog[open]')) { reloaded = true; location.reload(); }
+      hadController = true;
+    });
     navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => {
       const el = $('#offlineStatus'); if (el) el.textContent = '✓ Saved for offline use on this device.';
     }).catch(() => {});
