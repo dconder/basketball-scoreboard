@@ -16,6 +16,8 @@
   :root {
     --bg: #07090d; --panel: #10141b; --panel2: #171c25; --line: #252d3a;
     --text: #eef1f6; --muted: #8b95a7; --amber: #ffb020; --red: #ff453a; --green: #30d158;
+    /* Scoreboard digits: the system's heaviest sans (SF Pro on iPad/Mac) — plain round zeros, wide open shapes. */
+    --digits: system-ui, -apple-system, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --mono: "SF Mono", "Menlo", "Consolas", "Roboto Mono", ui-monospace, monospace;
   }
   :root { --vw: 1vw; --vh: 1vh; }
@@ -27,7 +29,7 @@
     overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
   body { display: flex; flex-direction: column; --bh: calc(90 * var(--vh)); }
   body.display { --bh: calc(100 * var(--vh)); }
-  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 800; line-height: .92; letter-spacing: -.02em; }
+  .num { font-family: var(--digits); font-variant-numeric: tabular-nums lining-nums; font-feature-settings: 'tnum' 1, 'lnum' 1; font-weight: 900; line-height: .9; letter-spacing: -.01em; }
 
   /* ---------- Board ---------- */
   #board { height: var(--bh); flex: none; display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: calc(1 * var(--vw)); padding: calc(1 * var(--vh)) calc(1 * var(--vw)); }
@@ -84,7 +86,7 @@
     font: inherit; font-weight: 800; font-size: clamp(9px, min(calc(2 * var(--vh)), calc(1.15 * var(--vw))), 20px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; padding: 0 calc(.2 * var(--vw)); touch-action: manipulation; line-height: 1.1; }
   button:active { transform: scale(.96); filter: brightness(1.35); }
   button small { display: block; font-size: .72em; color: var(--muted); font-weight: 700; }
-  button.pts { background: #1b2433; font-size: clamp(11px, min(calc(2.6 * var(--vh)), calc(1.6 * var(--vw))), 26px); font-family: var(--mono); }
+  button.pts { background: #1b2433; font-size: clamp(11px, min(calc(2.6 * var(--vh)), calc(1.6 * var(--vw))), 26px); font-family: var(--digits); font-weight: 900; }
   button.to { background: #2b1513; color: #ff8a80; }
   button:disabled { opacity: .35; }
   #ss { grid-column: span 2; font-size: clamp(11px, min(calc(2.8 * var(--vh)), calc(1.7 * var(--vw))), 28px); letter-spacing: .08em; background: #0f3d22; border-color: var(--green); color: #b6f5cb; }
