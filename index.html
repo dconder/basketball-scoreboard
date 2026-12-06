@@ -7,6 +7,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#07090d">
+<meta name="apple-mobile-web-app-title" content="Scoreboard">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
 <title>Basketball Scoreboard</title>
 <style>
   :root {
@@ -693,7 +697,7 @@ function buildSettings() {
   html += `<div class="sec">Screen</div><div class="btnrow">
     <button type="button" id="fsBtn">Full screen</button>
     <button type="button" id="displayBtn">Open TV-only window (Mac)</button></div>
-    <p class="hint">On iPad, use Share → <b>Add to Home Screen</b> and open it from there for true full screen.</p>
+    <p class="hint">On iPad, use Share → <b>Add to Home Screen</b> and open it from there for true full screen. Open it from the Home Screen once with internet and it then works offline in any gym. <span id="offlineStatus"></span></p>
     <p class="hint">Sounds: an original classic buzzer and arena horn made for this scoreboard.</p>`;
   $('#settingsBody').innerHTML = html;
 
@@ -860,6 +864,13 @@ function init() {
   document.addEventListener('keyup', e => { if (e.key.toLowerCase() === 'h') hornOff(); });
 
   setInterval(tick, 40);
+
+  // Offline: save a copy of the app on the device (needs https or localhost).
+  if ('serviceWorker' in navigator && window.isSecureContext) {
+    navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => {
+      const el = $('#offlineStatus'); if (el) el.textContent = '✓ Saved for offline use on this device.';
+    }).catch(() => {});
+  }
 }
 init();
 </script>

@@ -4,7 +4,9 @@ A full-screen basketball scoreboard for gyms that don't have one. Run it on an i
 
 **Open it:** https://dconder.github.io/basketball-scoreboard/
 
-On an iPad, open the link in Safari, then tap **Share → Add to Home Screen**. It opens full screen and works offline.
+On an iPad, open the link in Safari, then tap **Share → Add to Home Screen**. Open the new **Scoreboard** icon once while you have internet: it saves itself on the iPad and from then on opens full screen and works with no internet at all. (⚙ Settings shows "✓ Saved for offline use" once it's ready.)
+
+Updates download quietly whenever the app is opened with internet, and take effect the next time it's opened.
 
 ## What it does
 
@@ -27,5 +29,5 @@ The game is saved on the device, so a reload or a locked screen doesn't lose the
 
 ## Files
 
-- `index.html` is the whole app, with the horn sounds built in.
+- `index.html` is the whole app, with the sounds built in. `sw.js` and `manifest.webmanifest` make it installable and offline; `icon-*.png` come from `tools/make-icon.py`.
 - `tools/make-horn.py` generates the buzzer and horn (original sounds, no recordings). `tools/embed-sounds.py` puts the WAVs from `sounds/` into `index.html`.
