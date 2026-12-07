@@ -18,7 +18,7 @@
     --text: #eef1f6; --muted: #8b95a7; --amber: #ffb020; --red: #ff453a; --green: #30d158;
     /* Scoreboard digits: the system's heaviest sans (SF Pro on iPad/Mac) — plain round zeros, wide open shapes. */
     --digits: system-ui, -apple-system, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --score-font: "Avenir Next Condensed", "AvenirNextCondensed-Heavy", "Arial Narrow", "Roboto Condensed", system-ui, -apple-system, sans-serif; /* tall, narrow digits: bigger scores in the same width */
+    --score-font: "HelveticaNeue-CondensedBlack", "Helvetica Neue", "Arial Narrow", "Roboto Condensed", system-ui, -apple-system, sans-serif; /* tall, narrow digits: bigger scores in the same width */
     --mono: "SF Mono", "Menlo", "Consolas", "Roboto Mono", ui-monospace, monospace;
   }
   :root { --vw: 1vw; --vh: 1vh; }
@@ -39,7 +39,7 @@
     letter-spacing: .04em; font-size: min(calc(var(--bh) * .075), calc(3.8 * var(--vw))); padding: calc(.6 * var(--vh)) calc(1 * var(--vw)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .score { flex: 1 1 0; min-height: 0; overflow: hidden; width: 100%; display: flex; align-items: center; justify-content: center;
     font-size: min(calc(var(--bh) * .5), calc(18.5 * var(--vw))); color: #fff; transition: color .25s, transform .12s; }
-  .score, #scoreProbe { font-family: var(--score-font); font-weight: 800; letter-spacing: 0; }
+  .score, #scoreProbe { font-family: var(--score-font); font-weight: 900; font-stretch: condensed; letter-spacing: 0; }
   .score .sv { display: inline-block; transform: scaleY(var(--sy, 1)); }
   #scoreProbe { position: absolute; visibility: hidden; left: -9999px; top: 0; font-size: 100px; white-space: nowrap; }
   .tstats { width: 100%; display: flex; justify-content: space-around; align-items: flex-end; padding: 0 calc(.5 * var(--vw)) calc(1.4 * var(--vh)); gap: calc(.5 * var(--vw)); flex: none; }
@@ -619,8 +619,8 @@ function fitScores() {
   probe.textContent = '0'.repeat(digits);
   const per100 = probe.getBoundingClientRect().width;
   const size = Math.floor(Math.min(w * 0.92 * 100 / per100, h * 1.12)); // digits are about 3/4 of the font size tall
-  // Taller digits (up to 1.25×) where there is room above and below, like a real scoreboard.
-  const sy = Math.max(1, Math.min(1.25, (h * 0.9) / (size * 0.74)));
+  // Taller digits (up to 1.2×) where there is room above and below, like a real scoreboard.
+  const sy = Math.max(1, Math.min(1.2, (h * 0.9) / (size * 0.74)));
   for (const el of els) { el.style.fontSize = size + 'px'; el.style.setProperty('--sy', sy.toFixed(3)); }
 }
 function draw() {
