@@ -18,6 +18,7 @@
     --text: #eef1f6; --muted: #8b95a7; --amber: #ffb020; --red: #ff453a; --green: #30d158;
     /* Scoreboard digits: the system's heaviest sans (SF Pro on iPad/Mac) — plain round zeros, wide open shapes. */
     --digits: system-ui, -apple-system, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --score-font: "Avenir Next Condensed", "AvenirNextCondensed-Heavy", "Arial Narrow", "Roboto Condensed", system-ui, -apple-system, sans-serif; /* tall, narrow digits: bigger scores in the same width */
     --mono: "SF Mono", "Menlo", "Consolas", "Roboto Mono", ui-monospace, monospace;
   }
   :root { --vw: 1vw; --vh: 1vh; }
@@ -36,9 +37,11 @@
   .team, .center { background: var(--panel); border-radius: calc(1.4 * var(--vh)); display: flex; flex-direction: column; align-items: center; overflow: hidden; min-width: 0; }
   .tname { width: 100%; text-align: center; background: var(--tc); color: var(--tink); font-weight: 900; text-transform: uppercase; flex: none;
     letter-spacing: .04em; font-size: min(calc(var(--bh) * .075), calc(3.8 * var(--vw))); padding: calc(.6 * var(--vh)) calc(1 * var(--vw)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .score { flex: 1; width: 100%; display: flex; align-items: center; justify-content: center;
+  .score { flex: 1 1 0; min-height: 0; overflow: hidden; width: 100%; display: flex; align-items: center; justify-content: center;
     font-size: min(calc(var(--bh) * .5), calc(18.5 * var(--vw))); color: #fff; transition: color .25s, transform .12s; }
-  .score.long { font-size: min(calc(var(--bh) * .38), calc(13 * var(--vw))); }
+  .score, #scoreProbe { font-family: var(--score-font); font-weight: 800; letter-spacing: 0; }
+  .score .sv { display: inline-block; transform: scaleY(var(--sy, 1)); }
+  #scoreProbe { position: absolute; visibility: hidden; left: -9999px; top: 0; font-size: 100px; white-space: nowrap; }
   .tstats { width: 100%; display: flex; justify-content: space-around; align-items: flex-end; padding: 0 calc(.5 * var(--vw)) calc(1.4 * var(--vh)); gap: calc(.5 * var(--vw)); flex: none; }
   .stat { display: flex; flex-direction: column; align-items: center; gap: calc(.5 * var(--vh)); padding: calc(.4 * var(--vh)) calc(.6 * var(--vw)); border-radius: calc(1 * var(--vh)); }
   .lbl { font-size: min(calc(var(--bh) * .034), calc(1.6 * var(--vw))); color: var(--muted); font-weight: 700; letter-spacing: .12em; }
@@ -193,7 +196,7 @@
 <main id="board">
   <section class="team" id="home">
     <div class="tname"></div>
-    <div class="score num"></div>
+    <div class="score num"><span class="sv"></span></div>
     <div class="tlast"><span class="lbl">LAST FOUL</span><span class="lf-num num"></span><span class="lf-cnt num"></span></div>
     <div class="tstats">
       <div class="stat foulstat"><span class="lbl">FOULS</span><span class="fouls num"></span></div>
@@ -211,7 +214,7 @@
   </section>
   <section class="team" id="away">
     <div class="tname"></div>
-    <div class="score num"></div>
+    <div class="score num"><span class="sv"></span></div>
     <div class="tlast"><span class="lbl">LAST FOUL</span><span class="lf-num num"></span><span class="lf-cnt num"></span></div>
     <div class="tstats">
       <div class="stat foulstat"><span class="lbl">FOULS</span><span class="fouls num"></span></div>
@@ -559,8 +562,7 @@ function render() {
     const T = S[side], O = S[side === 'home' ? 'away' : 'home'], color = st[side + 'Color'];
     const b = $('#' + side), c = $(`#controls [data-side=${side}]`);
     for (const el of [b, c]) { el.style.setProperty('--tc', color); el.style.setProperty('--tink', ink(color)); }
-    $('.score', b).textContent = T.score;
-    $('.score', b).classList.toggle('long', T.score >= 100);
+    $('.score .sv', b).textContent = T.score;
     $('.fouls', b).textContent = T.fouls;
     $('.dots.full', b).innerHTML = dotsHTML(T.full, 'full');
     $('.dots.part', b).innerHTML = dotsHTML(T.part, 'part') || (T.full <= 0 ? '<span class="none">NONE</span>' : '');
@@ -605,8 +607,24 @@ function drawNames() { // a player's foul shows in place of the team name for a 
     el.classList.toggle('pf', !!on); el.classList.toggle('out', !!out && !!on);
   }
 }
+// Scores fill their space: both teams use the same size, set by the longer score (never fewer than 2 digits,
+// so the size only changes at 100). Re-checked every frame, so it follows rotation and window changes.
+let scoreFitKey = '';
+function fitScores() {
+  const els = [$('#home .score'), $('#away .score')], w = els[0].clientWidth, h = els[0].clientHeight;
+  const digits = Math.max(2, String(S.home.score).length, String(S.away.score).length), key = `${digits}|${w}|${h}`;
+  if (key === scoreFitKey || !w || !h) return; scoreFitKey = key;
+  let probe = $('#scoreProbe');
+  if (!probe) { probe = document.createElement('span'); probe.id = 'scoreProbe'; probe.className = 'num'; document.body.appendChild(probe); }
+  probe.textContent = '0'.repeat(digits);
+  const per100 = probe.getBoundingClientRect().width;
+  const size = Math.floor(Math.min(w * 0.92 * 100 / per100, h * 1.12)); // digits are about 3/4 of the font size tall
+  // Taller digits (up to 1.25×) where there is room above and below, like a real scoreboard.
+  const sy = Math.max(1, Math.min(1.25, (h * 0.9) / (size * 0.74)));
+  for (const el of els) { el.style.fontSize = size + 'px'; el.style.setProperty('--sy', sy.toFixed(3)); }
+}
 function draw() {
-  drawNames();
+  drawNames(); fitScores();
   const r = clockRem(), txt = fmtClock(r);
   if (txt !== lastClockTxt) { clockEl.textContent = txt; clockEl.classList.toggle('long', txt.length >= 5); lastClockTxt = txt; }
   clockEl.classList.toggle('zero', r <= 0);
