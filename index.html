@@ -73,6 +73,15 @@
     padding: calc(.6 * var(--vh)) calc(2 * var(--vw)); border-radius: calc(1 * var(--vh)); }
   .arrow { font-size: min(calc(var(--bh) * .1), calc(4.5 * var(--vw))); color: #2a313d; line-height: 1; }
   .arrow.on { color: var(--red); text-shadow: 0 0 .3em rgba(255,69,58,.6); }
+  /* Latest player foul for each team, above its fouls/timeouts */
+  .tlast { flex: none; display: flex; align-items: baseline; justify-content: center; gap: calc(.9 * var(--vw)); visibility: hidden; max-width: 94%;
+    padding: calc(.3 * var(--vh)) calc(1.2 * var(--vw)); margin-bottom: calc(.6 * var(--vh)); border-radius: calc(1 * var(--vh)); background: var(--panel2); white-space: nowrap; }
+  .tlast.on { visibility: visible; }
+  .tlast .lbl { align-self: center; font-size: min(calc(var(--bh) * .03), calc(1.35 * var(--vw))); }
+  .lf-num { font-size: min(calc(var(--bh) * .085), calc(3.3 * var(--vw))); color: #fff; }
+  .lf-cnt { font-size: min(calc(var(--bh) * .085), calc(3.3 * var(--vw))); color: var(--amber); }
+  .lf-cnt small { font-family: system-ui, sans-serif; font-size: .4em; font-weight: 800; letter-spacing: .1em; color: var(--muted); margin-left: .3em; }
+  .tlast.out .lf-cnt, .tlast.out .lf-cnt small { color: var(--red); }
   .aux { display: none; flex-direction: column; align-items: center; gap: calc(.3 * var(--vh)); background: #3a0d0b; border: 2px solid var(--red); border-radius: calc(1.2 * var(--vh)); padding: calc(.6 * var(--vh)) calc(2 * var(--vw)); }
   .aux.on { display: flex; }
   .aux.break { background: #0b2a3a; border-color: #2aa6ff; }
@@ -185,6 +194,7 @@
   <section class="team" id="home">
     <div class="tname"></div>
     <div class="score num"></div>
+    <div class="tlast"><span class="lbl">LAST FOUL</span><span class="lf-num num"></span><span class="lf-cnt num"></span></div>
     <div class="tstats">
       <div class="stat foulstat"><span class="lbl">FOULS</span><span class="fouls num"></span></div>
       <div class="bonus"></div>
@@ -202,6 +212,7 @@
   <section class="team" id="away">
     <div class="tname"></div>
     <div class="score num"></div>
+    <div class="tlast"><span class="lbl">LAST FOUL</span><span class="lf-num num"></span><span class="lf-cnt num"></span></div>
     <div class="tstats">
       <div class="stat foulstat"><span class="lbl">FOULS</span><span class="fouls num"></span></div>
       <div class="bonus"></div>
@@ -262,7 +273,7 @@
       <div class="sec">Tap the board</div>
       <ul>
         <li><b>Score:</b> tap the <b>top half</b> of a score to add 1, the <b>bottom half</b> to take 1 away. <b>Press and hold</b> to type an exact score. +2 / +3 are in the strip.</li>
-        <li><b>Fouls:</b> tap <b>FOUL</b> in the strip, type the player's number on the keypad, then <b>Add foul</b> (or <b>Team foul</b> if you don't know the number). The team name on the board shows the player's number and foul count for a few seconds.</li>
+        <li><b>Fouls:</b> tap <b>FOUL</b> in the strip, type the player's number on the keypad, then <b>Add foul</b> (or <b>Team foul</b> if you don't know the number). The team name on the board shows the player's number and foul count for a few seconds, and <b>LAST FOUL</b> in each team's panel keeps showing that team's latest player foul and the player's total.</li>
         <li><b>Fixing fouls:</b> tap the team's FOULS on the board to see every player's fouls. Take one away (−1), add one, or clear a player. Fixing a player's foul from this quarter fixes the team count too. You can also set the team count directly.</li>
         <li><b>Bonus:</b> shows under the team that shoots, once the other team reaches the bonus foul count (5 a quarter by default; change it in Settings).</li>
         <li><b>Fix anything:</b> tap <b>✎ Edit game</b> to change scores, team fouls, timeouts left, period and possession for both teams in one place. <b>Undo</b> takes back any change, one at a time.</li>
@@ -562,6 +573,7 @@ function render() {
       p.innerHTML = `TO ${st.partSec}<small>${T.part} left</small>`; p.disabled = T.part <= 0;
     }
   }
+  drawLastFoul();
   $('.period').textContent = periodLabel(S.period);
   $('#arrowHome').classList.toggle('on', S.poss === 'home');
   $('#arrowAway').classList.toggle('on', S.poss === 'away');
@@ -569,6 +581,19 @@ function render() {
   draw();
 }
 let lastClockTxt = '', lastAuxTxt = '';
+// Each team shows its most recent player foul with that player's game total. Undo or −1 updates it.
+function drawLastFoul() {
+  const st = S.settings;
+  for (const side of ['home', 'away']) {
+    const el = $(`#${side} .tlast`), log = S[side].log || [];
+    let f = null; for (const x of log) if (!f || (x.t || 0) >= (f.t || 0)) f = x;
+    el.classList.toggle('on', !!f); if (!f) continue;
+    const c = playerFouls(S[side])[f.n], out = st.foulOut > 0 && c >= st.foulOut;
+    $('.lf-num', el).textContent = '#' + f.n;
+    $('.lf-cnt', el).innerHTML = `${c}<small>${out ? 'OUT' : c === 1 ? 'FOUL' : 'FOULS'}</small>`;
+    el.classList.toggle('out', out);
+  }
+}
 let lastNames = '';
 function drawNames() { // a player's foul shows in place of the team name for a few seconds
   const pf = S.pfShow && Date.now() < S.pfShow.until ? S.pfShow : null, out = pf && S.settings.foulOut > 0 && pf.c >= S.settings.foulOut;
@@ -767,7 +792,7 @@ function bonusNote(side) {
 }
 function addFoul(side, num) { // num '' = team foul with no player number
   const T = S[side], nm = S.settings[side + 'Name'];
-  act(() => { T.fouls++; if (num) T.log.push({ n: num, p: S.period }); }, num ? `foul #${num} ${nm}` : `foul ${nm}`);
+  act(() => { T.fouls++; if (num) T.log.push({ n: num, p: S.period, t: Date.now() }); }, num ? `foul #${num} ${nm}` : `foul ${nm}`);
   flash($(`#${side} .fouls`), 1);
   if (num) { const c = playerFouls(T)[num]; S.pfShow = { side, n: num, c, until: Date.now() + 6000 }; save(); draw(); }
   const st = S.settings;
