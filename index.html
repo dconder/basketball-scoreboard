@@ -52,6 +52,8 @@
     background: var(--green); border-radius: calc(.6 * var(--vh)); padding: 0 calc(.8 * var(--vw)); display: flex; align-items: center; visibility: hidden; align-self: center; }
   .bonus.on { visibility: visible; }
   .bonus.dbl { background: var(--red); color: #fff; }
+  .tname.pf { background: var(--amber); color: #000; font-size: min(calc(var(--bh) * .07), calc(3.3 * var(--vw))); letter-spacing: .02em; }
+  .tname.pf.out { background: var(--red); color: #fff; }
   .up { color: var(--green) !important; transform: scale(1.06); }
   .down { color: var(--red) !important; transform: scale(.94); }
 
@@ -88,6 +90,7 @@
   button small { display: block; font-size: .72em; color: var(--muted); font-weight: 700; }
   button.pts { background: #1b2433; font-size: clamp(11px, min(calc(2.6 * var(--vh)), calc(1.6 * var(--vw))), 26px); font-family: var(--digits); font-weight: 900; }
   button.to { background: #2b1513; color: #ff8a80; }
+  button.foul { background: #33270a; color: #ffd27a; }
   button:disabled { opacity: .35; }
   #ss { grid-column: span 2; font-size: clamp(11px, min(calc(2.8 * var(--vh)), calc(1.7 * var(--vw))), 28px); letter-spacing: .08em; background: #0f3d22; border-color: var(--green); color: #b6f5cb; }
   #ss.running { background: #4a1210; border-color: var(--red); color: #ffd0cc; }
@@ -135,6 +138,35 @@
   .efld input[type=color] { height: 56px; padding: 4px; }
   .nudge { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: -4px 0 16px; }
   .nudge button { padding: 12px 0 !important; font-size: 17px !important; font-weight: 800; }
+  /* Fouls keypad and edit-game screens */
+  #fixDlg { width: min(640px, calc(96 * var(--vw))); }
+  .kp-num { font-family: var(--digits); font-weight: 900; font-size: 60px; text-align: center; line-height: 1; padding: 2px 0 6px; color: #fff; }
+  .kp-num.empty { color: #3a4352; }
+  .kp-info { text-align: center; color: var(--muted); font-weight: 700; min-height: 1.4em; margin-bottom: 10px; font-size: 17px; }
+  .kp-info.warn { color: var(--amber); } .kp-info.out { color: var(--red); }
+  .kp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .kp button { padding: 0 !important; height: 58px; font-size: 28px !important; font-family: var(--digits); font-weight: 900; }
+  .kp button.sm { font-family: inherit; font-size: 18px !important; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; align-items: center; }
+  .chips span { color: var(--muted); font-size: 14px; font-weight: 700; margin-right: 4px; }
+  .chips button { padding: 8px 12px !important; font-size: 16px !important; }
+  .chips button.out { border-color: var(--red); color: #ffb4ad; }
+  .fixgrid { display: grid; grid-template-columns: auto 1fr 1fr; gap: 10px 12px; align-items: center; }
+  .fixgrid .th { font-weight: 900; text-align: center; padding: 6px; border-radius: 8px; background: var(--tc); color: var(--tink); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fixgrid .rl { color: var(--muted); font-weight: 700; font-size: 15px; }
+  .stp { display: flex; align-items: center; gap: 6px; justify-content: center; }
+  .stp button { width: 50px; height: 46px; padding: 0 !important; font-size: 24px !important; flex: none; }
+  .stp b { min-width: 2em; text-align: center; font-family: var(--digits); font-size: 28px; font-weight: 900; }
+  .fixgrid .wide { padding: 10px 6px !important; font-size: 15px !important; }
+  .seg { display: flex; gap: 6px; } .seg button { flex: 1; padding: 10px 6px !important; font-size: 15px !important; }
+  .seg button.sel { background: #0f3d22; border-color: var(--green); color: #b6f5cb; }
+  .prow { display: grid; grid-template-columns: 70px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .prow .pn { font-family: var(--digits); font-weight: 900; font-size: 26px; }
+  .prow .pc { font-weight: 800; font-size: 17px; } .prow.warn .pc { color: var(--amber); } .prow.out .pc { color: var(--red); }
+  .prow .acts { display: flex; gap: 6px; } .prow .acts button { padding: 10px 14px !important; font-size: 16px !important; }
+  .teamfouls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
+  .teamfouls .rl { color: var(--muted); font-weight: 700; flex: 1; font-size: 16px; }
+  .bigbtn { width: 100%; padding: 14px !important; font-size: 18px !important; margin: 4px 0 10px; }
   .help-grid { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-size: 15px; }
   kbd { font-family: var(--mono); background: var(--panel2); border: 1px solid var(--line); border-radius: 5px; padding: 1px 7px; }
   .dlg-body ul { padding-left: 20px; line-height: 1.5; color: #cfd5df; margin: 6px 0; }
@@ -186,6 +218,7 @@
     <button data-act="next">Next<small>period</small></button>
     <button data-act="break" id="breakBtn">Break<small>timer</small></button>
     <button data-act="undo">↶<small>Undo</small></button>
+    <button data-act="fix">✎<small>Edit game</small></button>
     <button data-act="settings">⚙<small>Settings</small></button>
   </div>
   <div class="ctl" data-side="away"></div>
@@ -199,6 +232,14 @@
     <div class="dlg-body" id="editBody"></div>
     <div class="dlg-foot" id="editFoot"></div>
   </form>
+</dialog>
+
+<dialog id="fixDlg">
+  <div class="dlg">
+    <div class="dlg-head"><h2 id="fixTitle"></h2></div>
+    <div class="dlg-body" id="fixBody"></div>
+    <div class="dlg-foot" id="fixFoot"></div>
+  </div>
 </dialog>
 
 <dialog id="settingsDlg">
@@ -221,9 +262,12 @@
       <div class="sec">Tap the board</div>
       <ul>
         <li><b>Score:</b> tap the <b>top half</b> of a score to add 1, the <b>bottom half</b> to take 1 away. <b>Press and hold</b> to type an exact score. +2 / +3 are in the strip.</li>
-        <li><b>Fouls:</b> same idea. Tap the top half of the foul count to add, the bottom half to remove, press and hold to type a number.</li>
+        <li><b>Fouls:</b> tap <b>FOUL</b> in the strip, type the player's number on the keypad, then <b>Add foul</b> (or <b>Team foul</b> if you don't know the number). The team name on the board shows the player's number and foul count for a few seconds.</li>
+        <li><b>Fixing fouls:</b> tap the team's FOULS on the board to see every player's fouls. Take one away (−1), add one, or clear a player. Fixing a player's foul from this quarter fixes the team count too. You can also set the team count directly.</li>
+        <li><b>Bonus:</b> shows under the team that shoots, once the other team reaches the bonus foul count (5 a quarter by default; change it in Settings).</li>
+        <li><b>Fix anything:</b> tap <b>✎ Edit game</b> to change scores, team fouls, timeouts left, period and possession for both teams in one place. <b>Undo</b> takes back any change, one at a time.</li>
         <li><b>Team name:</b> tap to change the name or color.</li>
-        <li><b>Timeouts:</b> call them with the TO buttons in the strip. Tap the dots on the board to fix how many are left. ● = full, ○ = short.</li>
+        <li><b>Timeouts:</b> call them with the TO buttons in the strip. Tap the dots on the board (or ✎ Edit game) to fix how many are left. ● = full, ○ = short.</li>
         <li><b>Possession arrow:</b> tap to flip it.</li>
         <li><b>Full screen:</b> tap ⛶ FULL SCREEN at the top left of the board (tap again to exit). The Home Screen app is always full screen, so it doesn't show this button.</li>
         <li><b>Clock:</b> START/STOP (or Space) runs it. Tap the clock to start/stop it. When it's stopped, tap the small ✎ EDIT TIME button to set the time left (or press and hold the clock). Clock edits can be undone.</li>
@@ -244,7 +288,8 @@
         <kbd>H</kbd><span>Horn (hold the key)</span>
         <kbd>Q W E</kbd><span>Home +1 / +2 / +3 (Shift+Q = −1)</span>
         <kbd>I O P</kbd><span>Away +1 / +2 / +3 (Shift+I = −1)</span>
-        <kbd>A / L</kbd><span>Home / away foul (Shift = remove)</span>
+        <kbd>A / L</kbd><span>Home / away foul keypad (Shift = foul list)</span>
+        <kbd>F</kbd><span>Edit game</span>
         <kbd>T / Y</kbd><span>Home / away full timeout (Shift = short)</span>
         <kbd>← →</kbd><span>Possession arrow</span>
         <kbd>↑ ↓</kbd><span>Clock +1 s / −1 s</span>
@@ -300,21 +345,28 @@ const $ = (s, r = document) => r.querySelector(s);
 const DEFAULTS = {
   homeName: 'HOME', homeColor: '#1d4ed8', awayName: 'VISITORS', awayColor: '#b91c1c',
   periods: 4, periodMin: 8, otMin: 3, breakMin: 1, halftimeMin: 5, tenths: true,
-  foulReset: 'half', bonus: 7, doubleBonus: 10,
+  foulReset: 'period', bonus: 5, doubleBonus: 0, foulOut: 5, sv: 2,
   fullTO: 3, fullSec: 60, partTO: 2, partSec: 30, timeoutReset: 'game', otTimeouts: 1,
   volume: 1, autoHorn: true, timerHorn: true, subLen: 1.0, keepAlive: true, btDelayMs: 0,
 };
 
 /* ================= State ================= */
 function fresh(st) {
-  const tm = () => ({ score: 0, fouls: 0, full: st.fullTO, part: st.partTO });
+  const tm = () => ({ score: 0, fouls: 0, full: st.fullTO, part: st.partTO, log: [] }); // log: one entry per player foul {n: '23', p: period}
   return { settings: st, home: tm(), away: tm(), period: 1, poss: null,
     clock: { remaining: st.periodMin * 60000, running: false, startedAt: 0, startRemaining: 0 }, aux: null };
 }
 function load() {
   try {
     const o = JSON.parse(localStorage.getItem(KEY));
-    if (o && o.home && o.clock) { o.settings = { ...DEFAULTS, ...o.settings }; return o; }
+    if (o && o.home && o.clock) {
+      const old = o.settings || {};
+      // Older versions defaulted to bonus on 7 / double bonus on 10, reset each half. If those were never changed, use 5 a quarter.
+      if (!old.sv && old.foulReset === 'half' && old.bonus === 7 && old.doubleBonus === 10) Object.assign(old, { foulReset: 'period', bonus: 5, doubleBonus: 0 });
+      o.settings = { ...DEFAULTS, ...old, sv: 2 };
+      for (const T of [o.home, o.away]) T.log = T.log || [];
+      return o;
+    }
   } catch (e) {}
   return fresh({ ...DEFAULTS });
 }
@@ -496,7 +548,6 @@ function render() {
     const T = S[side], O = S[side === 'home' ? 'away' : 'home'], color = st[side + 'Color'];
     const b = $('#' + side), c = $(`#controls [data-side=${side}]`);
     for (const el of [b, c]) { el.style.setProperty('--tc', color); el.style.setProperty('--tink', ink(color)); }
-    $('.tname', b).textContent = st[side + 'Name'];
     $('.score', b).textContent = T.score;
     $('.score', b).classList.toggle('long', T.score >= 100);
     $('.fouls', b).textContent = T.fouls;
@@ -518,7 +569,19 @@ function render() {
   draw();
 }
 let lastClockTxt = '', lastAuxTxt = '';
+let lastNames = '';
+function drawNames() { // a player's foul shows in place of the team name for a few seconds
+  const pf = S.pfShow && Date.now() < S.pfShow.until ? S.pfShow : null, out = pf && S.settings.foulOut > 0 && pf.c >= S.settings.foulOut;
+  const key = `${S.settings.homeName}|${S.settings.awayName}|${pf ? pf.side + pf.n + pf.c : ''}`;
+  if (key === lastNames) return; lastNames = key;
+  for (const side of ['home', 'away']) {
+    const el = $(`#${side} .tname`), on = pf && pf.side === side;
+    el.textContent = on ? `#${pf.n} · ${out ? `${pf.c} · OUT` : `${pf.c} FOUL${pf.c === 1 ? '' : 'S'}`}` : S.settings[side + 'Name'];
+    el.classList.toggle('pf', !!on); el.classList.toggle('out', !!out && !!on);
+  }
+}
 function draw() {
+  drawNames();
   const r = clockRem(), txt = fmtClock(r);
   if (txt !== lastClockTxt) { clockEl.textContent = txt; clockEl.classList.toggle('long', txt.length >= 5); lastClockTxt = txt; }
   clockEl.classList.toggle('zero', r <= 0);
@@ -548,7 +611,7 @@ function undo() {
   const s = undoStack.pop();
   if (!s) { toast('Nothing to undo'); return; }
   const o = JSON.parse(s), label = o.label; delete o.label;
-  Object.assign(S, o);
+  Object.assign(S, o); S.pfShow = null;
   if (o.clock) endFired = false;
   save(); render(); toast(`Undid ${label}`);
 }
@@ -571,7 +634,9 @@ function doAction(a, side, v) {
   const st = S.settings, T = side && S[side], nm = side && st[side + 'Name'];
   switch (a) {
     case 'pts': act(() => { T.score = Math.max(0, T.score + v); }, `${v > 0 ? '+' : ''}${v} ${nm}`); flash($(`#${side} .score`), v); break;
-    case 'foul': act(() => { T.fouls = Math.max(0, T.fouls + v); }, `foul ${nm}`); flash($(`#${side} .fouls`), v); break;
+    case 'foul': foulKeypad(side); break;
+    case 'fouls': openFouls(side); break;
+    case 'fix': openFix(); break;
     case 'to': {
       const full = v === 'full', key = full ? 'full' : 'part', secs = full ? st.fullSec : st.partSec;
       if (T[key] <= 0) { toast(`${nm} has no ${full ? 'full' : 'short'} timeouts left`); return; }
@@ -685,6 +750,176 @@ async function editPeriod() {
   if (r) act(() => { S.period = Math.max(1, toInt(r.v, S.period)); }, 'edit period');
 }
 
+/* ================= Fouls by player, and the edit-game screen ================= */
+// Team fouls (T.fouls) count toward the bonus and reset each quarter/half. Each player foul is also logged
+// (T.log) with its period, so a player's total is kept all game and a mistake can be taken back.
+const foulWindow = p => { const n = S.settings.periods, q = Math.min(p, n); return S.settings.foulReset === 'period' ? q : (q <= n / 2 ? 1 : 2); }; // overtime continues the last period
+const playerFouls = T => { const m = {}; for (const f of T.log || []) m[f.n] = (m[f.n] || 0) + 1; return m; };
+const byNumber = m => Object.keys(m).sort((a, b) => (+a - +b) || a.length - b.length);
+const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const winName = () => S.settings.foulReset === 'period' && S.settings.periods === 4 ? 'this quarter' : (S.settings.foulReset === 'period' ? 'this period' : 'this half');
+function bonusNote(side) {
+  const st = S.settings, f = S[side].fouls, other = st[(side === 'home' ? 'away' : 'home') + 'Name'];
+  if (st.doubleBonus > 0 && f >= st.doubleBonus) return `${other} in the double bonus`;
+  if (st.bonus > 0 && f >= st.bonus) return `${other} in the bonus`;
+  if (st.bonus > 0) return `${st.bonus - f} more until ${other} is in the bonus`;
+  return '';
+}
+function addFoul(side, num) { // num '' = team foul with no player number
+  const T = S[side], nm = S.settings[side + 'Name'];
+  act(() => { T.fouls++; if (num) T.log.push({ n: num, p: S.period }); }, num ? `foul #${num} ${nm}` : `foul ${nm}`);
+  flash($(`#${side} .fouls`), 1);
+  if (num) { const c = playerFouls(T)[num]; S.pfShow = { side, n: num, c, until: Date.now() + 6000 }; save(); draw(); }
+  const st = S.settings;
+  if (st.bonus > 0 && T.fouls === st.bonus) toast(`${st[(side === 'home' ? 'away' : 'home') + 'Name']} in the bonus`);
+  else if (st.doubleBonus > 0 && T.fouls === st.doubleBonus) toast(`${st[(side === 'home' ? 'away' : 'home') + 'Name']} in the double bonus`);
+}
+// Take away a player's most recent foul (all = every foul). A foul from the current quarter/half also comes off the team count.
+function removePlayerFoul(side, num, all) {
+  const T = S[side];
+  act(() => {
+    for (let i = T.log.length - 1; i >= 0; i--) {
+      if (T.log[i].n !== num) continue;
+      const [f] = T.log.splice(i, 1);
+      if (foulWindow(f.p) === foulWindow(S.period) && T.fouls > 0) T.fouls--;
+      if (!all) break;
+    }
+  }, all ? `clear #${num}` : `foul off #${num}`);
+  if (S.pfShow && S.pfShow.side === side && S.pfShow.n === num) { S.pfShow = null; save(); }
+}
+
+const fixDlg = () => $('#fixDlg');
+let fixView = null; // re-draws whatever the dialog is showing
+function showFix(title, view) {
+  const d = fixDlg(); $('#fixTitle').textContent = title; fixView = view; view();
+  if (!d.open) d.showModal();
+}
+function closeFix() { fixView = null; if (fixDlg().open) fixDlg().close(); }
+function fixFoot(left, right) {
+  $('#fixFoot').innerHTML = left + '<span style="flex:1"></span>' + right;
+}
+
+// Keypad: type the player number, then Add foul. back() returns to the screen that opened it.
+function foulKeypad(side, back) {
+  let num = '';
+  const nm = S.settings[side + 'Name'];
+  const view = () => {
+    const pf = playerFouls(S[side]), c = pf[num] || 0, out = S.settings.foulOut;
+    let info = 'Type the player number', cls = '';
+    if (num) {
+      if (out > 0 && c >= out) { info = `#${num} already has ${c} fouls (fouled out)`; cls = 'out'; }
+      else if (c) { info = `#${num} has ${c} foul${c === 1 ? '' : 's'}. This will be ${c + 1}${out > 0 && c + 1 >= out ? ': FOULED OUT' : ''}`; cls = out > 0 && c + 1 >= out ? 'out' : (out > 0 && c + 1 === out - 1 ? 'warn' : ''); }
+      else info = `First foul for #${num}`;
+    }
+    const players = byNumber(pf);
+    $('#fixBody').innerHTML = `<div class="kp-num ${num ? '' : 'empty'}">#${esc(num) || '—'}</div>
+      <div class="kp-info ${cls}">${esc(info)}</div>
+      <div class="kp">${['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '⌫'].map(k =>
+        `<button type="button" data-k="${k}" class="${k === 'C' || k === '⌫' ? 'sm' : ''}">${k === 'C' ? 'Clear' : k}</button>`).join('')}</div>
+      ${players.length ? `<div class="chips"><span>Has fouls:</span>${players.map(n =>
+        `<button type="button" data-pick="${esc(n)}" class="${out > 0 && pf[n] >= out ? 'out' : ''}">#${esc(n)} · ${pf[n]}</button>`).join('')}</div>` : ''}`;
+    fixFoot(`<button type="button" data-do="team">Team foul (no #)</button>`,
+      `<button type="button" data-do="cancel">${back ? 'Back' : 'Cancel'}</button><button type="button" data-do="add" class="primary" ${num ? '' : 'disabled'}>Add foul</button>`);
+  };
+  const press = k => {
+    if (k === 'C') num = ''; else if (k === '⌫') num = num.slice(0, -1); else if (num.length < 2) num += k;
+    view();
+  };
+  const done = n => { addFoul(side, n); if (back) back(); else closeFix(); };
+  view.onClick = e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.k) press(t.dataset.k);
+    else if (t.dataset.pick) { num = t.dataset.pick; view(); }
+    else if (t.dataset.do === 'add' && num) done(num);
+    else if (t.dataset.do === 'team') done('');
+    else if (t.dataset.do === 'cancel') { if (back) back(); else closeFix(); }
+  };
+  view.onKey = e => {
+    if (/^[0-9]$/.test(e.key)) press(e.key);
+    else if (e.key === 'Backspace') press('⌫');
+    else if (e.key === 'Enter' && num) done(num);
+    else return;
+    e.preventDefault();
+  };
+  showFix(`${nm} foul: player #`, view);
+}
+
+// One team's fouls: the team count (for the bonus) and every player's total, each fixable.
+function openFouls(side) {
+  const view = () => {
+    const st = S.settings, T = S[side], pf = playerFouls(T), out = st.foulOut, players = byNumber(pf);
+    $('#fixTitle').textContent = `${st[side + 'Name']} fouls`;
+    $('#fixBody').innerHTML = `<div class="teamfouls"><span class="rl">Team fouls ${winName()}<br><small>${esc(bonusNote(side))}</small></span>
+        <div class="stp"><button type="button" data-tf="-1">−</button><b>${T.fouls}</b><button type="button" data-tf="1">+</button></div></div>
+      <button type="button" class="bigbtn primary" data-do="add">+ Add a foul (player #)</button>
+      <div class="sec">Player fouls (whole game)</div>
+      ${players.length ? players.map(n => {
+        const c = pf[n], cls = out > 0 && c >= out ? 'out' : (out > 0 && c === out - 1 ? 'warn' : '');
+        return `<div class="prow ${cls}"><span class="pn">#${esc(n)}</span><span class="pc">${c} foul${c === 1 ? '' : 's'}${cls === 'out' ? ' · OUT' : ''}</span>
+          <span class="acts"><button type="button" data-minus="${esc(n)}">−1</button><button type="button" data-plus="${esc(n)}">+1</button><button type="button" data-clear="${esc(n)}" class="danger">Clear</button></span></div>`;
+      }).join('') : '<p class="hint">No player fouls yet.</p>'}
+      <p class="hint">−1 takes away the player's latest foul. If it was ${winName()}, the team count goes down too. Undo takes back any change.</p>`;
+    fixFoot(`<button type="button" data-do="undo">↶ Undo</button>`, `<button type="button" data-do="close" class="primary">Done</button>`);
+  };
+  view.onClick = e => {
+    const t = e.target.closest('button'); if (!t) return; const d = t.dataset, T = S[side];
+    if (d.tf) { act(() => { T.fouls = Math.max(0, T.fouls + +d.tf); }, 'team fouls'); flash($(`#${side} .fouls`), +d.tf); }
+    else if (d.minus) removePlayerFoul(side, d.minus);
+    else if (d.plus) addFoul(side, d.plus);
+    else if (d.clear) { if (!confirm(`Clear all of #${d.clear}'s fouls?`)) return; removePlayerFoul(side, d.clear, true); }
+    else if (d.do === 'add') return foulKeypad(side, () => openFouls(side));
+    else if (d.do === 'undo') undo();
+    else if (d.do === 'close') return closeFix();
+    view();
+  };
+  showFix(`${S.settings[side + 'Name']} fouls`, view);
+}
+
+// Edit game: fix scores, team fouls, timeouts, period and possession for both teams in one place.
+function openFix() {
+  const rows = [['score', 'Score'], ['fouls', 'Team fouls'], ['full', 'Full timeouts left'], ['part', 'Short timeouts left']];
+  const view = () => {
+    const st = S.settings;
+    const stp = (attr, v) => `<div class="stp"><button type="button" ${attr} data-d="-1">−</button><b>${v}</b><button type="button" ${attr} data-d="1">+</button></div>`;
+    const th = side => `<div class="th" style="--tc:${st[side + 'Color']};--tink:${ink(st[side + 'Color'])}">${esc(st[side + 'Name'])}</div>`;
+    $('#fixBody').innerHTML = `<div class="fixgrid"><span></span>${th('home')}${th('away')}
+      ${rows.map(([k, label]) => `<span class="rl">${label}${k === 'fouls' ? `<br><small>${winName()}</small>` : ''}</span>${stp(`data-side="home" data-k="${k}"`, S.home[k])}${stp(`data-side="away" data-k="${k}"`, S.away[k])}`).join('')}
+      <span class="rl">Player fouls</span><button type="button" class="wide" data-pf="home">List / fix…</button><button type="button" class="wide" data-pf="away">List / fix…</button>
+      </div>
+      <div class="sec">Game</div>
+      <div class="fixgrid" style="grid-template-columns:auto 1fr">
+        <span class="rl">Period</span><div class="stp" style="justify-content:flex-start"><button type="button" data-per="-1">−</button><b style="min-width:5.5em;font-size:22px">${periodLabel(S.period)}</b><button type="button" data-per="1">+</button></div>
+        <span class="rl">Possession</span><div class="seg">${[['home', '◀ ' + esc(st.homeName)], [null, 'None'], ['away', esc(st.awayName) + ' ▶']].map(([v, t]) =>
+          `<button type="button" data-poss="${v || ''}" class="${S.poss === v ? 'sel' : ''}">${t}</button>`).join('')}</div>
+        <span class="rl">Game clock</span><button type="button" class="wide" data-do="clock">Set time… (${fmtClock(clockRem())})</button>
+      </div>
+      <p class="hint">Changes show on the board right away. Undo takes them back one at a time.</p>`;
+    fixFoot(`<button type="button" data-do="undo">↶ Undo</button>`, `<button type="button" data-do="close" class="primary">Done</button>`);
+  };
+  view.onClick = e => {
+    const t = e.target.closest('button'); if (!t) return; const d = t.dataset;
+    if (d.k) {
+      const T = S[d.side], nm = S.settings[d.side + 'Name'];
+      act(() => { T[d.k] = Math.max(0, T[d.k] + +d.d); }, `${nm} ${rows.find(r => r[0] === d.k)[1].toLowerCase()}`);
+      if (d.k === 'score' || d.k === 'fouls') flash($(`#${d.side} .${d.k}`), +d.d);
+    }
+    else if (d.per) act(() => { S.period = Math.max(1, S.period + +d.per); }, 'period');
+    else if (d.poss != null) act(() => { S.poss = d.poss || null; }, 'possession');
+    else if (d.pf) return openFouls(d.pf);
+    else if (d.do === 'clock') { closeFix(); stopClock(); render(); return editClock(); }
+    else if (d.do === 'undo') undo();
+    else if (d.do === 'close') return closeFix();
+    view();
+  };
+  showFix('Edit game', view);
+}
+function wireFixDlg() {
+  const d = fixDlg();
+  d.addEventListener('click', e => { if (fixView && fixView.onClick) fixView.onClick(e); });
+  document.addEventListener('keydown', e => { if (d.open && fixView && fixView.onKey) fixView.onKey(e); }); // focus can drop to the page when the keypad redraws
+  d.addEventListener('close', () => { if (!d.open) fixView = null; }); // the close event arrives late: ignore it if the keypad was reopened
+}
+
 /* ================= Settings ================= */
 const FIELDS = [
   ['Teams'],
@@ -697,10 +932,11 @@ const FIELDS = [
   ['breakMin', 'Break between quarters (minutes)', 'number', 0.5],
   ['halftimeMin', 'Halftime (minutes)', 'number', 0.5],
   ['tenths', 'Show tenths of a second under 1:00', 'check'],
-  ['Team fouls'],
-  ['foulReset', 'Team fouls reset', 'select', [['half', 'Every half'], ['period', 'Every period']]],
+  ['Fouls'],
+  ['foulReset', 'Team fouls reset', 'select', [['period', 'Every quarter (period)'], ['half', 'Every half']]],
   ['bonus', 'Bonus starts on foul # (0 = off)', 'number', 1],
   ['doubleBonus', 'Double bonus on foul # (0 = off)', 'number', 1],
+  ['foulOut', 'Player fouls out on foul # (0 = off)', 'number', 1],
   ['Timeouts'],
   ['fullTO', 'Full timeouts per team', 'number', 1],
   ['fullSec', 'Full timeout length (seconds)', 'number', 5],
@@ -839,7 +1075,7 @@ function wireBoard() {
     const b = $('#' + side), score = $('.score', b), foul = $('.foulstat', b);
     pressable($('.tname', b), { tap: () => editTeam(side), hold: () => editTeam(side) });
     pressable(score, { tap: e => doAction('pts', side, topHalf(score, e) ? 1 : -1), hold: () => editStat(side, 'score', 'Score') });
-    pressable(foul, { tap: e => doAction('foul', side, topHalf(foul, e) ? 1 : -1), hold: () => editStat(side, 'fouls', 'Fouls') });
+    pressable(foul, { tap: () => openFouls(side), hold: () => openFouls(side) });
     pressable($('.tostat', b), { tap: () => editTimeouts(side), hold: () => editTimeouts(side) });
   }
   pressable($('#poss'), { tap: () => doAction('poss') });
@@ -858,6 +1094,7 @@ function buildTeamControls() {
     c.innerHTML = `
       <button class="pts" data-act="pts" data-v="2">+2</button>
       <button class="pts" data-act="pts" data-v="3">+3</button>
+      <button class="foul" data-act="foul">FOUL</button>
       <button class="to" data-act="to" data-v="full">TO</button>
       <button class="to" data-act="to" data-v="part">TO</button>`;
   }
@@ -874,7 +1111,7 @@ function init() {
     return;
   }
 
-  buildTeamControls(); buildSettings(); wireBoard(); render();
+  buildTeamControls(); buildSettings(); wireBoard(); wireFixDlg(); render();
 
   $('#unlock').addEventListener('click', () => { Sound.init(); keepAwake(); $('#unlock').classList.add('hidden'); });
   document.addEventListener('pointerdown', () => { Sound.init(); keepAwake(); }, { capture: true });
@@ -896,7 +1133,7 @@ function init() {
   });
 
   const KEYS = { q: ['pts', 'home', 1], w: ['pts', 'home', 2], e: ['pts', 'home', 3], i: ['pts', 'away', 1], o: ['pts', 'away', 2], p: ['pts', 'away', 3],
-    a: ['foul', 'home', 1], l: ['foul', 'away', 1], t: ['to', 'home', 'full'], y: ['to', 'away', 'full'], z: ['undo'], n: ['next'], b: ['break'],
+    a: ['foul', 'home'], l: ['foul', 'away'], f: ['fix'], t: ['to', 'home', 'full'], y: ['to', 'away', 'full'], z: ['undo'], n: ['next'], b: ['break'],
     ArrowLeft: ['poss', 'home'], ArrowRight: ['poss', 'away'], ArrowUp: ['adj', null, 1000], ArrowDown: ['adj', null, -1000] };
   document.addEventListener('keydown', e => {
     if (document.querySelector('dialog[open]') || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -905,7 +1142,8 @@ function init() {
     const k = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (!k) return;
     e.preventDefault(); if (e.repeat && k[0] !== 'adj') return;
     let [a, side, v] = k;
-    if (e.shiftKey && (a === 'pts' || a === 'foul')) v = -1;
+    if (e.shiftKey && a === 'pts') v = -1;
+    if (e.shiftKey && a === 'foul') a = 'fouls';
     if (e.shiftKey && a === 'to') v = 'part';
     doAction(a, side, v);
   });

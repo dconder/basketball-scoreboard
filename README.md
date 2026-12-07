@@ -10,7 +10,7 @@ Whenever the app is opened with internet it loads the latest version; with no in
 
 ## What it does
 
-- Score, game clock (tenths under a minute), period, team fouls with bonus / double bonus, possession arrow
+- Score, game clock (tenths under a minute), period, team fouls with bonus (5 a quarter by default), fouls by player number, possession arrow
 - Timeouts: 3 full (60 s) and 2 short (30 s) per team by default, with a countdown timer on the board
 - Break and halftime timers
 - Undo for everything
@@ -19,7 +19,9 @@ Whenever the app is opened with internet it loads the latest version; with no in
 
 ## Using it
 
-- **Score / fouls:** tap the top half to add, the bottom half to subtract. Press and hold to type a number.
+- **Score:** tap the top half to add, the bottom half to subtract. Press and hold to type a number.
+- **Fouls:** tap FOUL, type the player number on the keypad, then Add foul. Tap a team's FOULS on the board to see and fix every player's fouls.
+- **Fix anything:** ✎ Edit game changes scores, team fouls, timeouts left, period and possession. Undo takes back any change.
 - **Team name:** tap it to change the name and color.
 - **Clock:** tap to start/stop. When stopped, tap **✎ EDIT TIME** to set it.
 - **Timeout / break timer:** tap to stop/resume. When stopped, tap **✎ EDIT** to change or end it.
