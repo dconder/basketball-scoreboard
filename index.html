@@ -70,7 +70,7 @@
   .aux { position: relative; }
   .period { font-size: min(calc(var(--bh) * .085), calc(3.8 * var(--vw))); font-weight: 900; letter-spacing: .12em; color: #fff; }
   .clock { font-size: min(calc(var(--bh) * .4), calc(15.5 * var(--vw))); color: var(--amber); text-shadow: 0 0 .12em rgba(255,176,32,.35); }
-  .clock.long { font-size: min(calc(var(--bh) * .32), calc(12.5 * var(--vw))); }
+  .clock { font-family: var(--score-font); font-weight: 900; font-stretch: condensed; letter-spacing: 0; transform: scaleY(var(--sy, 1)); } /* same tall digits as the scores; size set by fitClock() */
   .clock.zero { color: var(--red); text-shadow: 0 0 .12em rgba(255,69,58,.4); }
   .poss { display: flex; align-items: center; gap: calc(1.4 * var(--vw)); font-size: min(calc(var(--bh) * .045), calc(2 * var(--vw))); font-weight: 800; letter-spacing: .14em; color: var(--muted);
     padding: calc(.6 * var(--vh)) calc(2 * var(--vw)); border-radius: calc(1 * var(--vh)); }
@@ -623,10 +623,24 @@ function fitScores() {
   const sy = Math.max(1, Math.min(1.2, (h * 0.9) / (size * 0.74)));
   for (const el of els) { el.style.fontSize = size + 'px'; el.style.setProperty('--sy', sy.toFixed(3)); }
 }
+// The clock uses the score font, as wide as the middle panel allows and stretched taller like the scores.
+// Its size depends only on how many characters it shows (8:00 vs 10:00), so it stays steady while it runs.
+let clockFitKey = '';
+function fitClock(txt) {
+  const box = $('.center'), w = box.clientWidth, bh = $('#board').clientHeight, n = txt.length;
+  const key = `${n}|${w}|${bh}`; if (key === clockFitKey || !w) return; clockFitKey = key;
+  const probe = $('#scoreProbe'); if (!probe) return;
+  probe.textContent = n >= 5 ? '00:00' : '0:00';
+  const per100 = probe.getBoundingClientRect().width, sy = 1.2;
+  const size = Math.floor(Math.min(w * 0.9 * 100 / per100, bh * 0.4 / (0.9 * sy)));
+  clockEl.style.fontSize = size + 'px'; clockEl.style.setProperty('--sy', sy);
+  clockEl.style.margin = `${Math.round(size * 0.9 * (sy - 1) / 2)}px 0`; // room for the stretch, so nothing overlaps
+}
 function draw() {
   drawNames(); fitScores();
   const r = clockRem(), txt = fmtClock(r);
-  if (txt !== lastClockTxt) { clockEl.textContent = txt; clockEl.classList.toggle('long', txt.length >= 5); lastClockTxt = txt; }
+  if (txt !== lastClockTxt) { clockEl.textContent = txt; lastClockTxt = txt; }
+  fitClock(txt);
   clockEl.classList.toggle('zero', r <= 0);
   if (!DISPLAY) $('#clockEdit').classList.toggle('on', !S.clock.running);
   if (!DISPLAY) { ssBtn.textContent = S.clock.running ? 'STOP' : 'START'; ssBtn.classList.toggle('running', S.clock.running); }
