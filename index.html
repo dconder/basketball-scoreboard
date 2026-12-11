@@ -48,8 +48,8 @@
   .fouls { font-size: min(calc(var(--bh) * .135), calc(6.5 * var(--vw))); color: var(--amber); transition: color .25s, transform .12s; }
   .torow { display: flex; flex-direction: column; align-items: center; gap: calc(.8 * var(--vh)); min-height: min(calc(var(--bh) * .12), calc(5.5 * var(--vw))); justify-content: center; }
   .dots { display: flex; gap: calc(.5 * var(--vw)); align-items: center; min-height: calc(1.6 * var(--vw)); }
-  .dot { width: min(calc(var(--bh) * .038), calc(1.8 * var(--vw))); aspect-ratio: 1; border-radius: 50%; background: var(--amber); box-shadow: 0 0 calc(.6 * var(--vw)) rgba(255,176,32,.5); }
-  .dot.part { width: min(calc(var(--bh) * .028), calc(1.3 * var(--vw))); background: transparent; border: calc(.3 * var(--vw)) solid var(--amber); box-shadow: none; }
+  .dot { width: min(calc(var(--bh) * .038), calc(1.8 * var(--vw))); aspect-ratio: 1; border-radius: 50%; background: var(--amber); }
+  .dot.part { width: min(calc(var(--bh) * .028), calc(1.3 * var(--vw))); background: transparent; border: calc(.3 * var(--vw)) solid var(--amber); }
   .dots .none { font-size: min(calc(var(--bh) * .03), calc(1.4 * var(--vw))); color: var(--muted); font-weight: 800; letter-spacing: .1em; }
   .bonus { height: min(calc(var(--bh) * .055), calc(2.6 * var(--vw))); font-size: min(calc(var(--bh) * .042), calc(2 * var(--vw))); font-weight: 900; letter-spacing: .1em; color: var(--bg);
     background: var(--green); border-radius: calc(.6 * var(--vh)); padding: 0 calc(.8 * var(--vw)); display: flex; align-items: center; visibility: hidden; align-self: center; }
@@ -69,13 +69,13 @@
   #auxEdit { bottom: calc(.6 * var(--vh)); right: calc(.6 * var(--vw)); background: rgba(0,0,0,.35); }
   .aux { position: relative; }
   .period { font-size: min(calc(var(--bh) * .13), calc(5.6 * var(--vw))); font-weight: 900; letter-spacing: .1em; color: #fff; line-height: 1; white-space: nowrap; }
-  .clock { font-size: min(calc(var(--bh) * .4), calc(15.5 * var(--vw))); color: var(--amber); text-shadow: 0 0 .12em rgba(255,176,32,.35); }
+  .clock { font-size: min(calc(var(--bh) * .4), calc(15.5 * var(--vw))); color: var(--amber); }
   .clock { font-family: var(--score-font); font-weight: 900; font-stretch: condensed; letter-spacing: 0; transform: scaleY(var(--sy, 1)); } /* same tall digits as the scores; size set by fitClock() */
-  .clock.zero { color: var(--red); text-shadow: 0 0 .12em rgba(255,69,58,.4); }
+  .clock.zero { color: var(--red); }
   .poss { display: flex; align-items: center; gap: calc(1.4 * var(--vw)); font-size: min(calc(var(--bh) * .045), calc(2 * var(--vw))); font-weight: 800; letter-spacing: .14em; color: var(--muted);
     padding: calc(.6 * var(--vh)) calc(2 * var(--vw)); border-radius: calc(1 * var(--vh)); }
   .arrow { font-size: min(calc(var(--bh) * .1), calc(4.5 * var(--vw))); color: #2a313d; line-height: 1; }
-  .arrow.on { color: var(--red); text-shadow: 0 0 .3em rgba(255,69,58,.6); }
+  .arrow.on { color: var(--red); }
   /* Latest player foul for each team, above its fouls/timeouts */
   .tlast { flex: none; display: flex; align-items: baseline; justify-content: center; gap: calc(.9 * var(--vw)); visibility: hidden; max-width: 94%;
     padding: calc(.3 * var(--vh)) calc(1.2 * var(--vw)); margin-bottom: calc(.6 * var(--vh)); border-radius: calc(1 * var(--vh)); background: var(--panel2); white-space: nowrap; }
