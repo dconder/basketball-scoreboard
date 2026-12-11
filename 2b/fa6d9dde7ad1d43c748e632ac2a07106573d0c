@@ -1,0 +1,20 @@
+index.html
+  s_539484439000c9::t_10f3b3dc5c69e9 51,72,74,78
+  s_539484439000c9::t_567e75575a4cab 52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2bfa6d9dde7ad1d43c748e632ac2a07106573d0c",
+  "prompts": {},
+  "sessions": {
+    "s_539484439000c9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d454e48b-8279-4c5f-a9c0-7771b0e8b4dd",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Dave Conder <dconder@bluemodus.com>"
+    }
+  }
+}
